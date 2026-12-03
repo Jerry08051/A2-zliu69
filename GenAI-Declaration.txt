@@ -1,0 +1,20 @@
+GenAI 使用声明（提交前请二选一，删除未选用的一段，并粘贴到 MySCU 提交评论区）
+
+=====================================================================
+【若使用了 GenAI，保留本段】
+
+I acknowledge that I have used Generative AI tools to complete this assessment
+in accordance with the conditions outlined in the Assessment Brief. I used
+[insert name of GenAI tool(s)] to [briefly describe how the tool(s) were used,
+e.g. generate ideas, check grammar, organise structure].
+
+=====================================================================
+【若未使用 GenAI，保留本段】
+
+I acknowledge that I have not knowingly used GenAI to complete this assessment.
+
+=====================================================================
+
+注意：本作业 GenAI 为 Level 2——可以用于查资料、辅助学习、辅助调试；
+不可以用 GenAI 编写代码、编写代码注释或制作讲解视频。提交人需能够
+向课程负责人解释代码与 AI 的使用方式。
