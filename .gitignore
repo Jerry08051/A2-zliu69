@@ -10,6 +10,9 @@ park-backup.txt
 corrupted-backup.txt
 run-output.txt
 
+# Chinese design write-up: for the tutor only, not stored in the public repo
+A2-zliu69-设计思路.md
+
 # IDE / OS noise
 .vscode/*.log
 .DS_Store
