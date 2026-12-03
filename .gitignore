@@ -1,0 +1,16 @@
+# Compiled output
+/out/
+*.class
+
+# Submission archive (uploaded to Blackboard, not stored in the repo)
+*.zip
+
+# Run-time backup and demonstration output
+park-backup.txt
+corrupted-backup.txt
+run-output.txt
+
+# IDE / OS noise
+.vscode/*.log
+.DS_Store
+Thumbs.db
