@@ -12,6 +12,10 @@ run-output.txt
 
 # Chinese design write-up: for the tutor only, not stored in the public repo
 A2-zliu69-设计思路.md
+A2-zliu69-设计思路.docx
+
+# WakaTime report: submitted in the archive, not stored in the repo
+A2-zliu69-WakaTime.png
 
 # IDE / OS noise
 .vscode/*.log
