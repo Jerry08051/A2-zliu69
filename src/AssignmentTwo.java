@@ -13,8 +13,9 @@ import java.util.concurrent.TimeUnit;
  * sections that match Parts 1-8 of the brief. Every state-changing operation prints a clear log
  * message, so the running system can be followed from the console output.
  *
- * <p>After the scripted demonstration, a small console menu gives an interactive way to enter new
- * visitors, inspect lines and histories, run cycles, and save or load the park.</p>
+ * <p>A top-level menu lets the viewer choose which demonstration section to run, instead of
+ * running every section at once. A second "free playground" menu then allows entering visitors,
+ * inspecting lines and histories, running cycles, and saving or loading the park.</p>
  *
  * @author zliu69
  * @version 1.0 (2026-12-03)
@@ -35,31 +36,89 @@ public class AssignmentTwo {
     }
 
     /**
-     * Runs the whole demonstration.
+     * Runs the top-level interactive menu. The viewer chooses which section to demonstrate;
+     * sections are not all run automatically at startup.
      *
      * @param args command-line arguments; not used by this simulation
      */
     public static void main(String[] args) {
         printRule('=');
         System.out.println("PROG2004 Object Oriented Programming - Assessment 2");
-        System.out.println("Theme Park Attraction and Visitor Management System - demonstration");
+        System.out.println("Theme Park Attraction and Visitor Management System");
         printRule('=');
 
-        demonstratePart1();
-        demonstratePart2();
-        demonstratePart3();
-        demonstratePart4();
-        demonstratePart5();
-        demonstratePart6();
-        demonstratePart7();
-        demonstratePart8();
-
-        runInteractiveMenu();
+        try (Scanner scanner = new Scanner(System.in)) {
+            runMainMenu(scanner);
+        }
 
         System.out.println();
         printRule('=');
         System.out.println("Demonstration finished.");
         printRule('=');
+    }
+
+    // ---- Top-level interactive menu -----------------------------------------
+
+    /**
+     * Shows the main menu and dispatches the viewer's choice. Each demonstration runs independently
+     * and returns here afterwards, so the viewer can pick another section or exit.
+     *
+     * @param scanner shared console scanner
+     */
+    private static void runMainMenu(Scanner scanner) {
+        boolean running = true;
+        while (running) {
+            printMainMenu();
+            int choice = readMenuChoice(scanner);
+            switch (choice) {
+                case 1 -> demonstratePart1();
+                case 2 -> demonstratePart2();
+                case 3 -> demonstratePart3();
+                case 4 -> demonstratePart4();
+                case 5 -> demonstratePart5();
+                case 6 -> demonstratePart6();
+                case 7 -> demonstratePart7();
+                case 8 -> demonstratePart8();
+                case 9 -> runInteractiveMenu(scanner);
+                case 0 -> running = false;
+                default -> System.out.println("Please enter a number between 0 and 9.");
+            }
+            // The playground has its own back action; other sections pause before returning.
+            if (running && choice != 9) {
+                waitForEnter(scanner);
+            }
+        }
+    }
+
+    /** Prints the top-level menu, with a short description of every option. */
+    private static void printMainMenu() {
+        System.out.println();
+        printRule('-');
+        System.out.println("MAIN MENU - choose what you would like to view");
+        printRule('-');
+        System.out.println("1. Part 1 - People: create staff and visitors, print their details, order visitors by age");
+        System.out.println("2. Part 2 - Attractions & inspection: create Ride/Show/Toilet, assign/remove an operator, inspect a ride and a toilet");
+        System.out.println("3. Part 3 - Waiting line: add visitors, display the line, serve the next visitor");
+        System.out.println("4. Part 4 - Visit history: record visitors, check duplicates, count, order by age / name+ticket");
+        System.out.println("5. Part 5 - Operating a cycle: ride/show rules, refusal cases, empty-house show");
+        System.out.println("6. Part 6 - Managing the park: register attractions, look up by ID, per-attraction and distinct counts");
+        System.out.println("7. Part 7 - Backup & restore: save, reload, and handle missing / corrupted files");
+        System.out.println("8. Part 8 - Concurrency: run attractions in parallel and report the shared total");
+        System.out.println("9. Free playground: interactively add visitors, view lines/history, run cycles, save or load");
+        System.out.println("0. Exit the program");
+        System.out.print("Enter your choice (0-9): ");
+    }
+
+    /**
+     * Pauses until the viewer presses Enter, then returns to the calling menu.
+     *
+     * @param scanner shared console scanner
+     */
+    private static void waitForEnter(Scanner scanner) {
+        System.out.print("\nPress Enter to return to the main menu...");
+        if (scanner.hasNextLine()) {
+            scanner.nextLine();
+        }
     }
 
     // ---- Part 1: staff and visitors ----------------------------------------
@@ -340,13 +399,15 @@ public class AssignmentTwo {
     // ---- Interactive console menu -----------------------------------------
 
     /**
-     * Runs a small interactive menu over a fresh park. The menu can enter new visitors, view lines
+     * Runs a free-form playground over a fresh park. The menu can enter new visitors, view lines
      * and histories, run a cycle, and save or load the park, so newly entered data works alongside
-     * whatever was restored from storage.
+     * whatever was restored from storage. Exiting this menu returns to the top-level menu.
+     *
+     * @param scanner shared console scanner
      */
-    private static void runInteractiveMenu() {
-        printHeading("INTERACTIVE MENU");
-        System.out.println("You can now drive a small park from the console.");
+    private static void runInteractiveMenu(Scanner scanner) {
+        printHeading("FREE PLAYGROUND - interact with a small park");
+        System.out.println("Two attractions are ready: M1 (Menu Coaster, Ride) and M2 (Menu Stage, Show).");
 
         ThemePark menuPark = new ThemePark();
         Ride menuRide = new Ride("M1", "Menu Coaster", 2);
@@ -356,40 +417,38 @@ public class AssignmentTwo {
         menuPark.registerAttraction(menuRide);
         menuPark.registerAttraction(menuShow);
 
-        try (Scanner scanner = new Scanner(System.in)) {
-            boolean running = true;
-            while (running) {
-                printMenuOptions();
-                int choice = readMenuChoice(scanner);
-                switch (choice) {
-                    case 1 -> menuAddVisitor(scanner, menuPark);
-                    case 2 -> menuViewLine(scanner, menuPark);
-                    case 3 -> menuViewHistory(scanner, menuPark);
-                    case 4 -> menuRunCycle(scanner, menuPark);
-                    case 5 -> new ParkStore().save(menuPark, BACKUP_FILE);
-                    case 6 -> {
-                        ThemePark loaded = new ParkStore().load(BACKUP_FILE);
-                        loaded.printAttractionSummary();
-                    }
-                    case 7 -> running = false;
-                    default -> System.out.println("Please choose a number between 1 and 7.");
+        boolean running = true;
+        while (running) {
+            printMenuOptions();
+            int choice = readMenuChoice(scanner);
+            switch (choice) {
+                case 1 -> menuAddVisitor(scanner, menuPark);
+                case 2 -> menuViewLine(scanner, menuPark);
+                case 3 -> menuViewHistory(scanner, menuPark);
+                case 4 -> menuRunCycle(scanner, menuPark);
+                case 5 -> new ParkStore().save(menuPark, BACKUP_FILE);
+                case 6 -> {
+                    ThemePark loaded = new ParkStore().load(BACKUP_FILE);
+                    loaded.printAttractionSummary();
                 }
+                case 7 -> running = false;
+                default -> System.out.println("Please choose a number between 1 and 7.");
             }
         }
-        System.out.println("Interactive menu closed.");
+        System.out.println("Returning to the main menu.");
     }
 
-    /** Prints the interactive menu options. */
+    /** Prints the free-playground menu options, with a short description of each. */
     private static void printMenuOptions() {
         System.out.println();
-        System.out.println("1. Add a new visitor to an attraction");
+        System.out.println("1. Add a new visitor to an attraction (enter ID, name, age, ticket, attraction ID)");
         System.out.println("2. View the waiting line of an attraction");
         System.out.println("3. View the served history of an attraction");
         System.out.println("4. Run one cycle on an attraction");
-        System.out.println("5. Save the park to the backup file");
-        System.out.println("6. Load the park from the backup file");
-        System.out.println("7. Exit the menu");
-        System.out.print("Enter your choice: ");
+        System.out.println("5. Save the current park to the backup file");
+        System.out.println("6. Load the park back from the backup file");
+        System.out.println("7. Back to the main menu");
+        System.out.print("Enter your choice (1-7): ");
     }
 
     /** Reads the menu choice defensively, returning -1 on bad input. */
@@ -404,15 +463,15 @@ public class AssignmentTwo {
 
     /** Prompts for visitor details and joins the visitor to the chosen attraction. */
     private static void menuAddVisitor(Scanner scanner, ThemePark park) {
-        System.out.print("Visitor ID (digits only): ");
+        System.out.print("Visitor ID (digits only, e.g. 105): ");
         String id = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
-        System.out.print("Visitor name: ");
+        System.out.print("Visitor name (e.g. Lily): ");
         String name = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
-        System.out.print("Visitor age: ");
+        System.out.print("Visitor age (0-120, e.g. 25): ");
         int age = readIntLine(scanner);
-        System.out.print("Ticket type (Adult/Child/Senior, default Adult): ");
+        System.out.print("Ticket type (Adult/Child/Senior, leave blank for Adult): ");
         String ticket = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
-        System.out.print("Attraction ID (M1 or M2): ");
+        System.out.print("Attraction ID (M1 = coaster, M2 = stage): ");
         String attractionId = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
 
         Attraction attraction = park.findAttractionById(attractionId);
@@ -466,7 +525,7 @@ public class AssignmentTwo {
 
     /** Looks up an attraction by ID entered at the console. */
     private static Attraction askAttraction(Scanner scanner, ThemePark park) {
-        System.out.print("Attraction ID: ");
+        System.out.print("Attraction ID (M1 = coaster, M2 = stage): ");
         String id = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
         Attraction attraction = park.findAttractionById(id);
         if (attraction == null) {
@@ -492,5 +551,5 @@ public class AssignmentTwo {
             builder.append(character);
         }
         System.out.println(builder);
-    }
-}
+    }    
+}    

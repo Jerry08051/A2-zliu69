@@ -17,3 +17,6 @@ A2-zliu69-设计思路.md
 .vscode/*.log
 .DS_Store
 Thumbs.db
+
+scripts/
+*.py

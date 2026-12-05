@@ -3,9 +3,10 @@
 PROG2004 Object Oriented Programming - Assessment 2 (zliu69)
 
 A Java model of a theme park's attractions and visitors. There is no graphical interface: the
-project is the object model plus a scripted demonstration in `AssignmentTwo.main` that exercises
-Parts 1-8 and prints every change to the console. A short interactive console menu at the end
-lets the user enter new visitors, inspect lines and histories, run cycles, and save/load the park.
+project is the object model plus an interactive console flow in `AssignmentTwo.main`. A top-level
+main menu lets the viewer choose which of the Part 1-8 demonstrations to run; a free-playground
+menu then lets the user enter new visitors, inspect lines and histories, run cycles, and
+save/load the park. Every change is printed to the console.
 
 ---
 
@@ -58,7 +59,8 @@ ParkStore                         save to / load from a pipe-delimited text file
 
 AttractionCycleTask implements Runnable
                                   runs a fixed number of cycles for one attraction
-AssignmentTwo                     entry point, eight demonstration sections, menu
+AssignmentTwo                     entry point, main menu dispatching eight demonstrations,
+                                  free-playground menu for entering visitors and save/load
 ```
 
 Collaboration: `ThemePark` owns the attractions and the distinct-visitor set; each `Attraction`
