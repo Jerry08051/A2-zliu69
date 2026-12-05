@@ -431,8 +431,10 @@ public class AssignmentTwo {
                     ThemePark loaded = new ParkStore().load(BACKUP_FILE);
                     loaded.printAttractionSummary();
                 }
-                case 7 -> running = false;
-                default -> System.out.println("Please choose a number between 1 and 7.");
+                case 7 -> menuRemoveVisitor(scanner, menuPark);
+                case 8 -> menuEditVisitor(scanner, menuPark);
+                case 9 -> running = false;
+                default -> System.out.println("Please choose a number between 1 and 9.");
             }
         }
         System.out.println("Returning to the main menu.");
@@ -447,8 +449,10 @@ public class AssignmentTwo {
         System.out.println("4. Run one cycle on an attraction");
         System.out.println("5. Save the current park to the backup file");
         System.out.println("6. Load the park back from the backup file");
-        System.out.println("7. Back to the main menu");
-        System.out.print("Enter your choice (1-7): ");
+        System.out.println("7. Remove a waiting visitor by ID (enter attraction ID, visitor ID)");
+        System.out.println("8. Edit a waiting visitor's details (enter attraction ID, visitor ID, new name/age/ticket)");
+        System.out.println("9. Back to the main menu");
+        System.out.print("Enter your choice (1-9): ");
     }
 
     /** Reads the menu choice defensively, returning -1 on bad input. */
@@ -521,6 +525,79 @@ public class AssignmentTwo {
         if (attraction != null) {
             attraction.runCycle();
         }
+    }
+
+    /**
+     * Asks for attraction and visitor IDs, then removes that visitor from the waiting line.
+     *
+     * @param scanner shared console scanner
+     * @param park    the park to operate on
+     */
+    private static void menuRemoveVisitor(Scanner scanner, ThemePark park) {
+        Attraction attraction = askAttraction(scanner, park);
+        if (attraction == null) {
+            return;
+        }
+        System.out.print("Visitor ID to remove from the waiting line: ");
+        String visitorId = readLine(scanner);
+        boolean removed = attraction.removeWaitingVisitorById(visitorId);
+        if (removed) {
+            System.out.println("[Remove] Visitor " + visitorId + " was removed from the waiting line of "
+                    + attraction.getName() + ".");
+        } else {
+            System.out.println("[Remove] No waiting visitor with ID " + visitorId + " at "
+                    + attraction.getName() + ".");
+        }
+    }
+
+    /**
+     * Asks for attraction and visitor IDs, then updates that waiting visitor's details.
+     * Leaving a field blank keeps its current value.
+     *
+     * @param scanner shared console scanner
+     * @param park    the park to operate on
+     */
+    private static void menuEditVisitor(Scanner scanner, ThemePark park) {
+        Attraction attraction = askAttraction(scanner, park);
+        if (attraction == null) {
+            return;
+        }
+        System.out.print("Visitor ID to edit: ");
+        String visitorId = readLine(scanner);
+        Visitor target = attraction.findWaitingVisitorById(visitorId);
+        if (target == null) {
+            System.out.println("[Edit] No waiting visitor with ID " + visitorId + " at "
+                    + attraction.getName() + ".");
+            return;
+        }
+        System.out.println("Current details: " + target);
+        System.out.print("New name (leave blank to keep '" + target.getName() + "'): ");
+        String name = readLine(scanner);
+        System.out.print("New age (0-120, leave blank to keep " + target.getAge() + "): ");
+        String ageText = readLine(scanner);
+        System.out.print("New ticket type (Adult/Child/Senior, leave blank to keep "
+                + target.getTicketType() + "): ");
+        String ticket = readLine(scanner);
+        try {
+            int newAge = ageText.isEmpty() ? target.getAge() : Integer.parseInt(ageText);
+            target.updateDetails(
+                    name.isEmpty() ? target.getName() : name,
+                    newAge,
+                    ticket.isEmpty() ? target.getTicketType() : ticket);
+            System.out.println("[Edit] Visitor " + visitorId + " updated: " + target);
+        } catch (IllegalArgumentException e) {
+            System.out.println("[Edit] Visitor not updated: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Reads one trimmed console line; returns an empty string when the input ends.
+     *
+     * @param scanner shared console scanner
+     * @return the trimmed line, or an empty string on EOF
+     */
+    private static String readLine(Scanner scanner) {
+        return scanner.hasNextLine() ? scanner.nextLine().trim() : "";
     }
 
     /** Looks up an attraction by ID entered at the console. */

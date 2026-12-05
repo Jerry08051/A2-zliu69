@@ -5,8 +5,8 @@ PROG2004 Object Oriented Programming - Assessment 2 (zliu69)
 A Java model of a theme park's attractions and visitors. There is no graphical interface: the
 project is the object model plus an interactive console flow in `AssignmentTwo.main`. A top-level
 main menu lets the viewer choose which of the Part 1-8 demonstrations to run; a free-playground
-menu then lets the user enter new visitors, inspect lines and histories, run cycles, and
-save/load the park. Every change is printed to the console.
+menu then lets the user enter new visitors, inspect lines and histories, run cycles, remove or
+edit a waiting visitor by ID, and save/load the park. Every change is printed to the console.
 
 ---
 
@@ -45,7 +45,7 @@ InspectionState (package-private) shared inspection status, result and logs
 
 Attraction (abstract)
 │   id, name, batchSize, operator, waitingLine (Queue), servedHistory (List), cycleCount
-│   operator assign/remove; queue and history operations; final runCycle() template
+│   operator assign/remove; queue/history ops; find/remove waiting visitor by ID; final runCycle()
 │   abstract: canRunCycle(), refusalReason(), getTypeLabel()
 ├── Ride                          runs only with operator + visitor waiting + not closed
 └── Show                          runs with an operator even to an empty house
@@ -60,7 +60,7 @@ ParkStore                         save to / load from a pipe-delimited text file
 AttractionCycleTask implements Runnable
                                   runs a fixed number of cycles for one attraction
 AssignmentTwo                     entry point, main menu dispatching eight demonstrations,
-                                  free-playground menu for entering visitors and save/load
+                                  free-playground menu for entering/removing/editing visitors and save/load
 ```
 
 Collaboration: `ThemePark` owns the attractions and the distinct-visitor set; each `Attraction`

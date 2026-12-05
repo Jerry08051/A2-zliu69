@@ -27,7 +27,7 @@ public class Visitor extends Person implements Comparable<Visitor> {
                     .thenComparing(Visitor::getId);
 
     /** One of {@link #ADULT}, {@link #CHILD} or {@link #SENIOR}. */
-    private final String ticketType;
+    private String ticketType;
 
     /**
      * Full constructor.
@@ -73,6 +73,21 @@ public class Visitor extends Person implements Comparable<Visitor> {
      */
     public String getTicketType() {
         return ticketType;
+    }
+
+    /**
+     * Updates the visitor's editable details (name, age and ticket type) after validation.
+     * The ID stays unchanged because it is the identity key.
+     *
+     * @param name       the new full name
+     * @param age        the new age in years
+     * @param ticketType the new ticket type (Adult/Child/Senior)
+     * @throws IllegalArgumentException if any value fails validation
+     */
+    public void updateDetails(String name, int age, String ticketType) {
+        setName(name);
+        setAge(age);
+        this.ticketType = validateTicketType(ticketType);
     }
 
     /**

@@ -166,6 +166,38 @@ public abstract class Attraction {
         return waitingLine.size();
     }
 
+    /**
+     * Finds a visitor still waiting in line by their ID.
+     *
+     * @param visitorId the visitor ID to look for
+     * @return the matching waiting visitor, or {@code null} if none matches
+     */
+    public Visitor findWaitingVisitorById(String visitorId) {
+        if (visitorId == null) {
+            return null;
+        }
+        for (Visitor visitor : waitingLine) {
+            if (visitorId.equals(visitor.getId())) {
+                return visitor;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Removes a waiting visitor by ID. Only the waiting line is affected; visitors already
+     * recorded in the served history are left untouched.
+     *
+     * @param visitorId the visitor ID to remove
+     * @return {@code true} if a waiting visitor was removed, {@code false} if no match was found
+     */
+    public boolean removeWaitingVisitorById(String visitorId) {
+        if (visitorId == null) {
+            return false;
+        }
+        return waitingLine.removeIf(visitor -> visitorId.equals(visitor.getId()));
+    }
+
     // ---- Served history (Part 4) -------------------------------------------
 
     /**

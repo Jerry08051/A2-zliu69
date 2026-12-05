@@ -21,10 +21,10 @@ public abstract class Person {
     private final String id;
 
     /** Full name, trimmed of surrounding whitespace. */
-    private final String name;
+    private String name;
 
     /** Age in whole years. */
-    private final int age;
+    private int age;
 
     /**
      * Shared constructor used by every subclass.
@@ -99,6 +99,26 @@ public abstract class Person {
      */
     public int getAge() {
         return age;
+    }
+
+    /**
+     * Updates the name after validation; available to subclasses that expose an edit operation.
+     *
+     * @param name the new full name
+     * @throws IllegalArgumentException if the name is blank
+     */
+    protected void setName(String name) {
+        this.name = validateName(name);
+    }
+
+    /**
+     * Updates the age after validation; available to subclasses that expose an edit operation.
+     *
+     * @param age the new age in years
+     * @throws IllegalArgumentException if the age is outside the accepted range
+     */
+    protected void setAge(int age) {
+        this.age = validateAge(age);
     }
 
     /**
