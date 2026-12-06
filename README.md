@@ -99,7 +99,6 @@ people and attractions from file; `AttractionCycleTask` reports served visitors 
 
 - `src/` - fourteen source files, default package, command-line compilable with no IDE-only setup;
 - `README.md` - this document;
-- `A2-zliu69-设计思路.md` - Chinese design write-up (classes, members, CRUD, call relationships);
 - `.gitignore` and `.vscode/settings.json` - build settings.
 
 The GitHub repository link, WakaTime report, short video link and GenAI declaration are submitted
