@@ -21,6 +21,7 @@ A2-zliu69-WakaTime.png
 GenAI-Declaration.txt
 
 # IDE / OS noise
+*.log
 .vscode/*.log
 .DS_Store
 Thumbs.db

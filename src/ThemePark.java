@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -24,8 +25,11 @@ public class ThemePark {
     /** Attractions keyed by ID for single-step lookup. */
     private final Map<String, Attraction> attractions = new HashMap<>();
 
+    /** Non-attraction inspectable facilities (e.g. toilets) keyed by ID for lookup and backup. */
+    private final Map<String, Toilet> facilities = new HashMap<>();
+
     /** Visitors admitted at least once today; duplicates are removed by visitor equality. */
-    private final Set<Visitor> distinctVisitors = new HashSet<>();
+    private final Set<Visitor> distinctVisitors = Collections.synchronizedSet(new HashSet<>());
 
     /** Park-wide count of visitor visits served today, shared by concurrent attractions. */
     private final AtomicInteger totalServedToday = new AtomicInteger(0);
@@ -67,6 +71,48 @@ public class ThemePark {
         System.out.println("[Park] Removed " + removed.getTypeLabel() + " '" + removed.getName()
                 + "' (ID " + id + ").");
         return true;
+    }
+
+    /**
+     * Registers a non-attraction inspectable facility (for example a toilet) with the park.
+     *
+     * @param facility the facility to add
+     * @return {@code true} if registered, {@code false} if a facility with the same ID exists
+     */
+    public boolean registerFacility(Toilet facility) {
+        if (facility == null) {
+            System.out.println("[Park] Cannot register a null facility.");
+            return false;
+        }
+        if (facilities.containsKey(facility.getId())) {
+            System.out.println("[Park] A facility with ID " + facility.getId()
+                    + " is already registered; registration rejected.");
+            return false;
+        }
+        facilities.put(facility.getId(), facility);
+        System.out.println("[Park] Registered toilet '" + facility.getName()
+                + "' (ID " + facility.getId() + ").");
+        return true;
+    }
+
+    /**
+     * Finds a facility directly by its identifier.
+     *
+     * @param id the facility ID
+     * @return the matching facility, or {@code null} if none has that ID
+     */
+    public Toilet findFacilityById(String id) {
+        if (id == null) {
+            return null;
+        }
+        return facilities.get(id);
+    }
+
+    /**
+     * @return all registered facilities as a collection for reporting and backup
+     */
+    public Collection<Toilet> allFacilities() {
+        return new ArrayList<>(facilities.values());
     }
 
     /**

@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
  * <ul>
  *     <li>{@code ATTR|RIDE|id|name|batchSize|cycleCount|staffId|staffName|staffAge|staffRole|inspectionResult}</li>
  *     <li>{@code ATTR|SHOW|id|name|batchSize|cycleCount|staffId|staffName|staffAge|staffRole}</li>
+ *     <li>{@code FACILITY|TOILET|id|name|inspectionStatus|inspectionResult}</li>
  *     <li>{@code QUEUE|attractionId|visitorId|name|age|ticketType}</li>
  *     <li>{@code HIST|attractionId|visitorId|name|age|ticketType}</li>
  * </ul>
@@ -36,6 +37,9 @@ public class ParkStore {
 
     /** Record type prefix for an attraction. */
     private static final String ATTR = "ATTR";
+
+    /** Record type prefix for a non-attraction facility (for example a toilet). */
+    private static final String FACILITY = "FACILITY";
 
     /** Record type prefix for a waiting visitor. */
     private static final String QUEUE = "QUEUE";
@@ -70,6 +74,14 @@ public class ParkStore {
                             + visitorLine(visitor));
                     writer.newLine();
                 }
+            }
+            for (Toilet toilet : park.allFacilities()) {
+                String status = toilet.getInspectionStatus().name();
+                String result = toilet.getInspectionResult();
+                writer.write(FACILITY + DELIMITER + "TOILET" + DELIMITER
+                        + toilet.getId() + DELIMITER + toilet.getName() + DELIMITER
+                        + status + DELIMITER + (result == null ? "" : result));
+                writer.newLine();
             }
             System.out.println("[Backup] Park state saved to " + file.getName() + ".");
         } catch (IOException e) {
@@ -144,6 +156,7 @@ public class ParkStore {
                     String recordType = parts[0];
                     switch (recordType) {
                         case ATTR -> restoreAttraction(parts, park, byId);
+                        case FACILITY -> restoreFacility(parts, park);
                         case QUEUE -> restoreVisitor(parts, byId, true);
                         case HIST -> restoreVisitor(parts, byId, false);
                         default -> throw new IllegalArgumentException("unknown record type");
@@ -201,6 +214,25 @@ public class ParkStore {
             Staff operator = new Staff(staffId, staffName, staffAge, staffRole);
             attraction.assignOperator(operator);
         }
+    }
+
+    /** Reconstructs one toilet facility and registers it with the restored park. */
+    private void restoreFacility(String[] parts, ThemePark park) {
+        // FACILITY, TOILET, id, name, inspectionStatus, inspectionResult
+        if (parts.length < 5) {
+            throw new IllegalArgumentException("not enough facility fields");
+        }
+        String type = parts[1];
+        if (!"TOILET".equals(type)) {
+            throw new IllegalArgumentException("unknown facility type: " + type);
+        }
+        String id = parts[2];
+        String name = parts[3];
+        InspectionStatus status = InspectionStatus.valueOf(parts[4]);
+        String result = parts.length >= 6 && !parts[5].isEmpty() ? parts[5] : null;
+        Toilet toilet = new Toilet(id, name);
+        toilet.restoreInspection(status, result);
+        park.registerFacility(toilet);
     }
 
     /** Reconstructs a waiting or served visitor and attaches it to the matching attraction. */

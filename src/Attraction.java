@@ -272,9 +272,12 @@ public abstract class Attraction {
      * {@link #batchSize} visitors from the head of the line, moves them into the history and
      * counts the cycle; the decision about whether it may start is left to the subclass.
      *
+     * <p>The method is {@code synchronized} so that one attraction's waiting line, served history
+     * and cycle count are not updated by two threads at the same time during the concurrent run.</p>
+     *
      * @return the visitors served in this cycle (empty if the cycle did not run)
      */
-    public final List<Visitor> runCycle() {
+    public synchronized final List<Visitor> runCycle() {
         if (!canRunCycle()) {
             System.out.println("[Cycle] " + name + " did NOT run: " + refusalReason());
             return Collections.emptyList();

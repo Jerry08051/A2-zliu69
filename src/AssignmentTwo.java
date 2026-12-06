@@ -324,6 +324,11 @@ public class AssignmentTwo {
         original.registerAttraction(backupRide);
         original.registerAttraction(backupShow);
 
+        Toilet backupToilet = new Toilet("T9", "Backup Toilet - Block B");
+        Staff inspector = new Staff("7003", "Ivy Chen", 38, "Inspector");
+        inspector.performInspection(backupToilet);
+        original.registerFacility(backupToilet);
+
         ParkStore store = new ParkStore();
         System.out.println("\nSaving the original park:");
         store.save(original, BACKUP_FILE);
@@ -335,6 +340,13 @@ public class AssignmentTwo {
             System.out.println("  " + attraction.getName() + " -> waiting "
                     + attraction.getWaitingLineCopy().size() + ", served "
                     + attraction.getServedHistoryCopy().size());
+        }
+        System.out.println("\nRestored facilities:");
+        for (Toilet toilet : restored.allFacilities()) {
+            String result = toilet.getInspectionResult();
+            System.out.println("  " + toilet.getName() + " (ID " + toilet.getId() + ") | status: "
+                    + toilet.getInspectionStatus() + " | result: "
+                    + (result == null ? "none" : result));
         }
 
         System.out.println("\nMissing file case:");

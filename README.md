@@ -51,10 +51,13 @@ Attraction (abstract)
 └── Show                          runs with an operator even to an empty house
 
 ThemePark
-│   Map<id, Attraction>; Set<Visitor> distinct visitors; AtomicInteger total served today
-│   register / remove / find by id; seats served per attraction; distinct visitor count
+│   Map<id, Attraction>; Map<id, Toilet> facilities; Set<Visitor> distinct visitors;
+│   AtomicInteger total served today
+│   register / remove / find attraction by id; register / find facility; seats served
+│   per attraction; distinct visitor count
 
 ParkStore                         save to / load from a pipe-delimited text file;
+                                  ATTR / FACILITY / QUEUE / HIST records;
                                   missing file and malformed lines handled gracefully
 
 AttractionCycleTask implements Runnable
@@ -79,8 +82,8 @@ people and attractions from file; `AttractionCycleTask` reports served visitors 
 | 4 History | `ArrayList<Visitor>`; natural order by age plus a name+ticket comparator | Repeated visits are kept; insertion order preserved; two independent orderings are supported |
 | 5 Operating | `runCycle()` template in the parent; each subclass supplies `canRunCycle()` | Shared serving machinery lives once; the run rule differs per attraction |
 | 6 Park | `HashMap` by ID; `HashSet` for distinct visitors | O(1) lookup by identifier; uniqueness enforced through visitor equality |
-| 7 Backup | Single pipe-delimited text file; try-with-resources; per-line skip on error | Simple to inspect; resources always closed; one bad line does not lose the rest of the park |
-| 8 Concurrency | Thread pool; `AtomicInteger` park total; `awaitTermination` | Attractions run in parallel; the shared count cannot lose an update; the main thread waits for all tasks |
+| 7 Backup | Single pipe-delimited text file; ATTR/FACILITY/QUEUE/HIST records; try-with-resources; per-line skip on error | Attractions, queues, history and toilet facilities are all restored; resources always closed; one bad line does not lose the rest of the park |
+| 8 Concurrency | Thread pool; `synchronized` per-attraction `runCycle()`; thread-safe distinct-visitor set; `AtomicInteger` park total; `awaitTermination` | Attractions run in parallel; one attraction's line/history/cycle count cannot be updated by two threads at once; the shared count cannot lose an update; the main thread waits for all tasks |
 
 ---
 
